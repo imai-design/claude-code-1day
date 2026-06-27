@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code を1日で覚える</title>
+<style>
+  :root{
+    --paper:#f7f4ee;
+    --paper-2:#fffdf9;
+    --ink:#1f1c19;
+    --ink-soft:#544e47;
+    --line:#e4ddd1;
+    --accent:#c2502e;
+    --accent-soft:#f4e3da;
+    --ok:#3f7d52;
+    --code-bg:#211d1a;
+    --code-ink:#f3ece1;
+    --maxw:920px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",system-ui,sans-serif;
+    line-height:1.85;
+    font-size:17px;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  .mincho{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;}
+
+  /* ---- top nav ---- */
+  nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(247,244,238,.88);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .inner{
+    max-width:var(--maxw);margin:0 auto;padding:13px 22px;
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+  }
+  nav .brand{font-weight:700;letter-spacing:.02em;font-size:15px}
+  nav .brand b{color:var(--accent)}
+  nav .links{display:flex;gap:20px;font-size:13.5px}
+  nav .links a{color:var(--ink-soft);text-decoration:none}
+  nav .links a:hover{color:var(--accent)}
+  @media(max-width:640px){.links{display:none}}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
+
+  /* ---- hero ---- */
+  header{padding:78px 0 56px;border-bottom:1px solid var(--line)}
+  .kicker{
+    display:inline-block;font-size:12.5px;letter-spacing:.18em;
+    color:var(--accent);font-weight:700;
+    border:1px solid var(--accent);border-radius:999px;
+    padding:5px 14px;margin-bottom:26px;
+  }
+  h1{
+    font-size:clamp(34px,6.4vw,60px);line-height:1.12;letter-spacing:-.01em;
+    font-weight:800;margin-bottom:22px;
+  }
+  h1 .em{color:var(--accent)}
+  .lead{font-size:clamp(16px,2.2vw,19px);color:var(--ink-soft);max-width:40em}
+  .promise{
+    margin-top:34px;display:flex;flex-wrap:wrap;gap:10px;
+  }
+  .promise span{
+    background:var(--paper-2);border:1px solid var(--line);border-radius:10px;
+    padding:9px 15px;font-size:14px;
+  }
+  .promise span b{color:var(--ink)}
+
+  /* ---- section frame ---- */
+  section{padding:62px 0;border-bottom:1px solid var(--line)}
+  .sec-no{font-size:13px;letter-spacing:.2em;color:var(--accent);font-weight:700}
+  h2{font-size:clamp(24px,4vw,34px);font-weight:800;margin:6px 0 8px;letter-spacing:-.01em}
+  .sec-sub{color:var(--ink-soft);margin-bottom:34px;max-width:42em}
+
+  /* ---- goals ---- */
+  .goals{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:720px){.goals{grid-template-columns:1fr}}
+  .goal{
+    background:var(--paper-2);border:1px solid var(--line);border-radius:14px;
+    padding:24px 22px;
+  }
+  .goal .n{font-family:"Yu Mincho",serif;font-size:30px;color:var(--accent);font-weight:700;line-height:1}
+  .goal h3{font-size:17px;margin:14px 0 6px}
+  .goal p{font-size:14px;color:var(--ink-soft)}
+
+  /* ---- timetable ---- */
+  .tt{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--paper-2)}
+  .tt-row{
+    display:grid;grid-template-columns:118px 1fr;gap:0;
+    border-top:1px solid var(--line);text-decoration:none;color:inherit;
+  }
+  .tt-row:first-child{border-top:none}
+  .tt-row:hover{background:var(--accent-soft)}
+  .tt-time{
+    padding:16px 18px;font-weight:700;font-size:14px;
+    background:rgba(0,0,0,.025);border-right:1px solid var(--line);
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .tt-time small{display:block;font-weight:600;color:var(--accent);font-size:11px;letter-spacing:.12em;margin-bottom:2px}
+  .tt-body{padding:15px 20px}
+  .tt-body b{font-size:16px}
+  .tt-body p{font-size:13.5px;color:var(--ink-soft);margin-top:2px}
+  @media(max-width:520px){
+    .tt-row{grid-template-columns:92px 1fr}
+    .tt-time{padding:12px 10px;font-size:12.5px}
+    .tt-body{padding:12px 14px}
+  }
+
+  /* ---- lesson cards ---- */
+  .lesson{
+    border:1px solid var(--line);border-radius:16px;background:var(--paper-2);
+    margin-bottom:18px;overflow:hidden;
+  }
+  .lesson-head{
+    display:flex;gap:16px;align-items:flex-start;padding:24px 24px 8px;
+  }
+  .lesson-head .num{
+    font-family:"Yu Mincho",serif;font-size:34px;font-weight:700;color:var(--accent);
+    line-height:1;min-width:46px;
+  }
+  .lesson-head .ttl h3{font-size:19px;font-weight:800}
+  .lesson-head .ttl .when{font-size:12.5px;color:var(--accent);font-weight:700;letter-spacing:.08em}
+  .lesson-body{padding:4px 24px 24px}
+  .lesson-body > p{color:var(--ink-soft);margin-bottom:14px}
+  .lesson-body ul{list-style:none;margin:6px 0 16px}
+  .lesson-body li{padding-left:22px;position:relative;margin-bottom:7px;font-size:15px}
+  .lesson-body li::before{content:"▸";position:absolute;left:0;color:var(--accent);font-size:13px;top:1px}
+  .tip{
+    background:var(--accent-soft);border-left:3px solid var(--accent);
+    border-radius:0 8px 8px 0;padding:11px 15px;font-size:14px;margin-top:8px;
+  }
+  .tip b{color:var(--accent)}
+
+  /* ---- code / say blocks ---- */
+  .say{
+    background:var(--code-bg);color:var(--code-ink);border-radius:11px;
+    padding:14px 17px;font-size:14.5px;margin:10px 0;
+    font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+    line-height:1.7;overflow-x:auto;
+  }
+  .say .you{color:#8fd3a0}
+  .say .cc{color:#e7b277}
+  .say .cmt{color:#8a857d}
+  .label-line{font-size:12px;color:var(--ink-soft);margin:14px 0 2px;font-weight:700;letter-spacing:.06em}
+
+  /* ---- cheatsheet ---- */
+  .sheet{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:680px){.sheet{grid-template-columns:1fr}}
+  .card{
+    background:var(--paper-2);border:1px solid var(--line);border-radius:13px;padding:18px 20px;
+  }
+  .card h4{font-size:15px;margin-bottom:10px;color:var(--accent)}
+  .card .row{display:flex;gap:12px;padding:7px 0;border-top:1px dashed var(--line);font-size:14px}
+  .card .row:first-of-type{border-top:none}
+  .card .k{font-family:"SF Mono",ui-monospace,monospace;background:#efe9dd;border-radius:6px;padding:1px 8px;font-size:13px;white-space:nowrap;align-self:flex-start}
+  .card .v{color:var(--ink-soft)}
+
+  /* ---- faq ---- */
+  details{
+    border:1px solid var(--line);border-radius:12px;background:var(--paper-2);
+    margin-bottom:11px;padding:0 20px;
+  }
+  details[open]{background:var(--paper-2)}
+  summary{
+    cursor:pointer;list-style:none;padding:17px 0;font-weight:700;font-size:16px;
+    display:flex;justify-content:space-between;align-items:center;gap:14px;
+  }
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"＋";color:var(--accent);font-weight:700;font-size:18px}
+  details[open] summary::after{content:"−"}
+  details p{padding:0 0 18px;color:var(--ink-soft);font-size:15px}
+
+  /* ---- next ---- */
+  .next-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:720px){.next-grid{grid-template-columns:1fr}}
+  .step{border:1px solid var(--line);border-radius:13px;padding:22px;background:var(--paper-2)}
+  .step .n{font-size:12px;letter-spacing:.16em;color:var(--accent);font-weight:700}
+  .step h4{margin:8px 0 6px;font-size:16px}
+  .step p{font-size:14px;color:var(--ink-soft)}
+
+  footer{padding:48px 0 60px;text-align:center;color:var(--ink-soft);font-size:13.5px}
+  footer .big{font-size:18px;color:var(--ink);font-weight:700;margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="inner">
+    <div class="brand"><b>Claude Code</b> を1日で</div>
+    <div class="links">
+      <a href="#goal">ゴール</a>
+      <a href="#timetable">時間割</a>
+      <a href="#lessons">各コマ</a>
+      <a href="#cheat">早見表</a>
+      <a href="#faq">困ったとき</a>
+    </div>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <span class="kicker">1DAY CURRICULUM</span>
+    <h1>Claude Code を、<br><span class="em">今日1日</span>で使えるようになる。</h1>
+    <p class="lead mincho">
+      プログラミングの経験はいりません。やることは「日本語で話しかける」だけ。
+      朝から夕方までの流れに沿って進めれば、夜には自分の手で動かせるようになります。
+    </p>
+    <div class="promise">
+      <span>所要 <b>約6時間</b></span>
+      <span>前提知識 <b>不要</b></span>
+      <span>用意するもの <b>パソコン1台</b></span>
+      <span>ゴール <b>自分のタスクを任せられる</b></span>
+    </div>
+  </div>
+</header>
+
+<!-- 01 ゴール -->
+<section id="goal">
+  <div class="wrap">
+    <div class="sec-no">01 / GOAL</div>
+    <h2>1日後、こうなっています</h2>
+    <p class="sec-sub">「覚える」のゴールを先に決めます。下の3つができれば、今日は合格です。</p>
+    <div class="goals">
+      <div class="goal">
+        <div class="n">01</div>
+        <h3>話しかけて動かせる</h3>
+        <p>専門用語を使わず、ふだんの言葉でお願いするだけで、ファイルを読んだり直したりできる。</p>
+      </div>
+      <div class="goal">
+        <div class="n">02</div>
+        <h3>仕事を丸ごと任せられる</h3>
+        <p>「これを作って」「これを調べて」と頼み、出てきたものを確認して直してもらえる。</p>
+      </div>
+      <div class="goal">
+        <div class="n">03</div>
+        <h3>自分で詰まりを抜けられる</h3>
+        <p>エラーや止まったときに、何と言えば前に進むかが分かっている。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 時間割 -->
+<section id="timetable">
+  <div class="wrap">
+    <div class="sec-no">02 / TIMETABLE</div>
+    <h2>今日の時間割</h2>
+    <p class="sec-sub">行を押すと、その時間にやることへ飛びます。休憩もちゃんと取ってください。一気に詰め込まないのがコツです。</p>
+    <div class="tt">
+      <a class="tt-row" href="#l1">
+        <div class="tt-time"><small>09:00</small>30分</div>
+        <div class="tt-body"><b>準備運動</b><p>Claude Code って何? 入れて、開いて、あいさつする</p></div>
+      </a>
+      <a class="tt-row" href="#l2">
+        <div class="tt-time"><small>09:30</small>60分</div>
+        <div class="tt-body"><b>1限：話しかけてみる</b><p>とにかく日本語で頼む。返事の読み方に慣れる</p></div>
+      </a>
+      <a class="tt-row" href="#l3">
+        <div class="tt-time"><small>10:45</small>75分</div>
+        <div class="tt-body"><b>2限：ファイルを読む・直す・作る</b><p>いちばんよく使う3つの動き</p></div>
+      </a>
+      <a class="tt-row" href="#l4">
+        <div class="tt-time"><small>12:00</small>60分</div>
+        <div class="tt-body"><b>お昼休み</b><p>しっかり休む。午後は実践です</p></div>
+      </a>
+      <a class="tt-row" href="#l5">
+        <div class="tt-time"><small>13:00</small>90分</div>
+        <div class="tt-body"><b>3限：仕事を丸ごと任せる</b><p>計画 → 実行 → 確認の流れを体で覚える</p></div>
+      </a>
+      <a class="tt-row" href="#l6">
+        <div class="tt-time"><small>14:45</small>75分</div>
+        <div class="tt-body"><b>4限：便利な道具を知る</b><p>スキル・サブ担当・外部サービス連携</p></div>
+      </a>
+      <a class="tt-row" href="#l7">
+        <div class="tt-time"><small>16:15</small>75分</div>
+        <div class="tt-body"><b>5限：自分の題材でやってみる</b><p>本物の自分のタスクを1つ通す</p></div>
+      </a>
+      <a class="tt-row" href="#l8">
+        <div class="tt-time"><small>17:30</small>30分</div>
+        <div class="tt-body"><b>仕上げ</b><p>よく使う言い回しの確認と、明日からの続け方</p></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 03 各コマ -->
+<section id="lessons">
+  <div class="wrap">
+    <div class="sec-no">03 / LESSONS</div>
+    <h2>各コマでやること</h2>
+    <p class="sec-sub">上から順に。読むだけでなく、自分の画面で必ず1回ずつ手を動かしてください。</p>
+
+    <!-- L1 -->
+    <div class="lesson" id="l1">
+      <div class="lesson-head">
+        <div class="num">00</div>
+        <div class="ttl"><div class="when">09:00 − 準備運動（30分）</div><h3>Claude Code って何? 開いてあいさつする</h3></div>
+      </div>
+      <div class="lesson-body">
+        <p>Claude Code は、パソコンの中で<b>あなたの代わりに作業してくれる相棒</b>です。チャットのように話しかけると、ファイルを読んだり、文章やプログラムを書いたり、調べ物をしたりします。難しい操作は覚えなくて大丈夫。まずは開いて、あいさつします。</p>
+        <ul>
+          <li>ターミナル（黒い画面）を開き、作業したいフォルダで <b>claude</b> と打って起動する</li>
+          <li>起動したら、いきなり日本語で話しかけてみる</li>
+          <li>返事が長くても、全部読まなくてOK。最後の結論だけ見れば進める</li>
+        </ul>
+        <div class="label-line">▸ 最初のひとこと（コピーして打ってみる）</div>
+        <div class="say"><span class="you">あなた ▸</span> はじめまして。今このフォルダに何があるか、ざっと教えて。</div>
+        <div class="tip"><b>コツ：</b>「正しい言い方」を探さなくていいです。友だちに頼むときの言葉そのままで通じます。</div>
+      </div>
+    </div>
+
+    <!-- L2 -->
+    <div class="lesson" id="l2">
+      <div class="lesson-head">
+        <div class="num">01</div>
+        <div class="ttl"><div class="when">09:30 − 1限（60分）</div><h3>話しかけてみる ― 頼み方の型に慣れる</h3></div>
+      </div>
+      <div class="lesson-body">
+        <p>うまく動かすコツは、たった1つ。<b>「何を・どうしたいか」をはっきり言う</b>こと。短くても、ていねいでも構いません。下の型を真似すれば外しません。</p>
+        <ul>
+          <li><b>やってほしいこと</b>を最初に書く（例：この文章を読みやすく直して）</li>
+          <li>必要なら<b>条件</b>を足す（例：3行以内で／表にして／やさしい言葉で）</li>
+          <li>出てきたら<b>「もっとこう」と直しを伝える</b>。1回で完璧を狙わない</li>
+        </ul>
+        <div class="label-line">▸ 会話の例</div>
+        <div class="say"><span class="you">あなた ▸</span> 売上のメモ(uriage.txt)を読んで、3行でまとめて。<br><span class="cc">Claude ▸</span> （要約が返ってくる）<br><span class="you">あなた ▸</span> もう少しやさしい言葉で、箇条書きにして。</div>
+        <div class="tip"><b>覚えること：</b>会話は続いています。さっきの話を踏まえて「もっとこう」と言えば、ちゃんと前の続きから直してくれます。</div>
+      </div>
+    </div>
+
+    <!-- L3 -->
+    <div class="lesson" id="l3">
+      <div class="lesson-head">
+        <div class="num">02</div>
+        <div class="ttl"><div class="when">10:45 − 2限（75分）</div><h3>ファイルを読む・直す・作る</h3></div>
+      </div>
+      <div class="lesson-body">
+        <p>実際の仕事の9割は、この3つの組み合わせです。練習用に、空のフォルダで1つずつ試します。</p>
+        <ul>
+          <li><b>読む</b>：「○○というファイルを読んで内容を教えて」</li>
+          <li><b>直す</b>：「○○の誤字を直して」「○○をこう書き換えて」</li>
+          <li><b>作る</b>：「○○という内容で新しいファイルを作って」</li>
+        </ul>
+        <div class="label-line">▸ そのまま試せる3連続</div>
+        <div class="say"><span class="you">▸</span> 自己紹介の下書きを intro.txt として作って。<br><span class="you">▸</span> intro.txt を読んで、もっと前向きな言い方に直して。<br><span class="you">▸</span> 直したものを、ていねいな敬語の版にも分けて保存して。</div>
+        <div class="tip"><b>安心ポイント：</b>ファイルを書き換える前に「こう変えます」と見せて確認してくれます。いやなら「やめて」でOK。元に戻すこともできます。</div>
+      </div>
+    </div>
+
+    <!-- L4 (lunch) -->
+    <div class="lesson" id="l4">
+      <div class="lesson-head">
+        <div class="num">―</div>
+        <div class="ttl"><div class="when">12:00 − お昼休み（60分）</div><h3>いったん離れる</h3></div>
+      </div>
+      <div class="lesson-body">
+        <p>午前で「話しかける・読む・直す・作る」が体に入りました。午後は本番の実践です。ここでしっかり休んで、頭をリセットしてください。詰め込みすぎないことも上達のうちです。</p>
+        <div class="tip"><b>午後の予告：</b>午後は「お願いを1つ言うだけで、最後まで通す」体験をします。</div>
+      </div>
+    </div>
+
+    <!-- L5 -->
+    <div class="lesson" id="l5">
+      <div class="lesson-head">
+        <div class="num">03</div>
+        <div class="ttl"><div class="when">13:00 − 3限（90分）</div><h3>仕事を丸ごと任せる ― 計画→実行→確認</h3></div>
+      </div>
+      <div class="lesson-body">
+        <p>小さな指示の積み重ねでなく、<b>「ゴールだけ伝えて、あとは任せる」</b>やり方です。Claude Code が自分で手順を考え、順番に進めてくれます。あなたは要所で確認するだけ。</p>
+        <ul>
+          <li>まず<b>ゴールを1文で</b>伝える（例：問い合わせ集計表を作って）</li>
+          <li>大きめの仕事なら「<b>まず計画を見せて</b>」と言うと、手順を先に出してくれる</li>
+          <li>計画にOKを出すと、実際の作業に入る。途中経過を見ながら「そこは違う」と直せる</li>
+          <li>終わったら<b>必ず自分で結果を確認</b>する。これがいちばん大事</li>
+        </ul>
+        <div class="label-line">▸ 任せ方の例</div>
+        <div class="say"><span class="you">あなた ▸</span> このフォルダの問い合わせメモを全部読んで、種類ごとに件数を数えた表を作りたい。<span class="cmt">まず段取りだけ先に教えて。</span></div>
+        <div class="tip"><b>大きな仕事のコツ：</b>「まず計画を見せて」と一言足すだけで、いきなり走り出さず、確認してから進められます。安心して任せられます。</div>
+      </div>
+    </div>
+
+    <!-- L6 -->
+    <div class="lesson" id="l6">
+      <div class="lesson-head">
+        <div class="num">04</div>
+        <div class="ttl"><div class="when">14:45 − 4限（75分）</div><h3>便利な道具を知る</h3></div>
+      </div>
+      <div class="lesson-body">
+        <p>基本ができたら、ぐっと楽になる道具を3つだけ知っておきます。今日は「こういうものがある」と分かれば十分。深掘りは別の日でOK。</p>
+        <ul>
+          <li><b>スキル（/コマンド）</b>：よく使う作業に名前を付けたボタンのようなもの。<b>/</b> を打つと一覧が出ます</li>
+          <li><b>お手伝い役（サブ担当）</b>：調べ物やレビューなど、別の係に分担して同時に進めてもらえる</li>
+          <li><b>外部サービス連携（MCP）</b>：カレンダー・メール・資料作成などと繋いで、その場で操作してもらえる</li>
+        </ul>
+        <div class="label-line">▸ まず触ってみる</div>
+        <div class="say"><span class="you">▸</span> <span class="cc">/</span> を打って、どんなスキルがあるか一覧を眺める<br><span class="you">▸</span> 気になったものを1つ選んで、何ができるか聞いてみる</div>
+        <div class="tip"><b>今日のゴール：</b>全部覚える必要はありません。「困ったら <b>/</b> を押せば道具箱が開く」とだけ覚えてください。</div>
+      </div>
+    </div>
+
+    <!-- L7 -->
+    <div class="lesson" id="l7">
+      <div class="lesson-head">
+        <div class="num">05</div>
+        <div class="ttl"><div class="when">16:15 − 5限（75分）</div><h3>自分の題材で、本物を1つ通す</h3></div>
+      </div>
+      <div class="lesson-body">
+        <p>練習はここまで。<b>あなたが実際に困っている作業</b>を1つ持ってきて、最後まで通します。これが一番身につきます。</p>
+        <ul>
+          <li>たまっているメールの返信文を下書きする</li>
+          <li>バラバラのメモを1枚の資料にまとめる</li>
+          <li>表計算のデータを集計して、気づきを出してもらう</li>
+          <li>簡単な案内ページ（このサイトのようなもの）を作る</li>
+        </ul>
+        <div class="tip"><b>選び方：</b>「今日中に終わらせたかった小さな作業」がベスト。大きすぎる題材は明日に回しましょう。</div>
+      </div>
+    </div>
+
+    <!-- L8 -->
+    <div class="lesson" id="l8">
+      <div class="lesson-head">
+        <div class="num">06</div>
+        <div class="ttl"><div class="when">17:30 − 仕上げ（30分）</div><h3>言い回しの確認と、明日からの続け方</h3></div>
+      </div>
+      <div class="lesson-body">
+        <p>最後に、下の「早見表」をざっと見返して、今日使った言い回しを思い出します。明日からも毎日1回は触ること。それだけで一気に上達します。</p>
+        <ul>
+          <li>今日できたことを1つ、声に出して言ってみる</li>
+          <li>明日やりたい作業を1つだけ決めておく</li>
+          <li>「困ったとき」の項目に目を通しておく</li>
+        </ul>
+        <div class="tip"><b>いちばん大切なこと：</b>完璧に覚えようとしないこと。<b>困ったら聞けばいい</b>のが Claude Code です。使いながら覚えるのが正解です。</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 04 早見表 -->
+<section id="cheat">
+  <div class="wrap">
+    <div class="sec-no">04 / CHEAT SHEET</div>
+    <h2>よく使う言い回し 早見表</h2>
+    <p class="sec-sub">迷ったらここを見てください。この型に自分の言葉を入れるだけで、たいてい通じます。</p>
+    <div class="sheet">
+      <div class="card">
+        <h4>基本の頼み方</h4>
+        <div class="row"><span class="k">読んで</span><span class="v">○○を読んで内容を教えて</span></div>
+        <div class="row"><span class="k">直して</span><span class="v">○○のここをこう直して</span></div>
+        <div class="row"><span class="k">作って</span><span class="v">○○という内容で作って</span></div>
+        <div class="row"><span class="k">調べて</span><span class="v">○○について調べてまとめて</span></div>
+      </div>
+      <div class="card">
+        <h4>うまく出すコツ</h4>
+        <div class="row"><span class="k">まず計画</span><span class="v">先に段取りだけ見せて</span></div>
+        <div class="row"><span class="k">条件つき</span><span class="v">3行で / 表にして / やさしく</span></div>
+        <div class="row"><span class="k">やり直し</span><span class="v">もっとこうして、と続ける</span></div>
+        <div class="row"><span class="k">確認</span><span class="v">変える前に見せて</span></div>
+      </div>
+      <div class="card">
+        <h4>覚えておく操作</h4>
+        <div class="row"><span class="k">claude</span><span class="v">フォルダで打つと起動</span></div>
+        <div class="row"><span class="k">/</span><span class="v">道具箱（スキル一覧）が開く</span></div>
+        <div class="row"><span class="k">Esc</span><span class="v">作業を止める / やめる</span></div>
+        <div class="row"><span class="k">やめて</span><span class="v">途中でも止められる</span></div>
+      </div>
+      <div class="card">
+        <h4>困ったときの一言</h4>
+        <div class="row"><span class="k">分けて</span><span class="v">うまくいかない、手順を分けて</span></div>
+        <div class="row"><span class="k">なぜ</span><span class="v">なぜそうしたか説明して</span></div>
+        <div class="row"><span class="k">戻して</span><span class="v">さっきの変更を元に戻して</span></div>
+        <div class="row"><span class="k">別案</span><span class="v">別のやり方も出して</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 困ったとき -->
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-no">05 / TROUBLE</div>
+    <h2>困ったとき</h2>
+    <p class="sec-sub">最初の1日でよくつまずく所をまとめました。慌てなくて大丈夫です。</p>
+
+    <details>
+      <summary>思ったのと違うものが出てきた</summary>
+      <p>そのまま続けて「ここが違う、こう直して」と伝えれば直ります。一発で完璧を狙わず、会話で近づけていくのが普通の使い方です。やり直しは何度でも無料です。</p>
+    </details>
+    <details>
+      <summary>勝手にファイルを変えられそうで怖い</summary>
+      <p>変更の前に「こう変えます」と見せて確認してくれます。いやなら「やめて」と言えば止まります。変えてしまった後でも「さっきの変更を元に戻して」で戻せます。</p>
+    </details>
+    <details>
+      <summary>英語やよく分からない文字がたくさん出てくる</summary>
+      <p>全部読まなくて大丈夫です。最後の結論（「○○しました」「○○が分かりました」）だけ見れば進めます。気になれば「今のを日本語でやさしく説明して」と聞けます。</p>
+    </details>
+    <details>
+      <summary>途中で止まった・固まった気がする</summary>
+      <p>考えている最中のことが多いので、少し待ってみてください。それでも動かなければ <b>Esc</b> で一度止めて、もう一度頼み直します。「さっきの続きから」と言えば再開できます。</p>
+    </details>
+    <details>
+      <summary>専門用語が分からなくて頼めない</summary>
+      <p>用語は不要です。「やりたいこと」をふだんの言葉で言えば伝わります。むしろ「専門用語を使わずに説明して」とこちらからお願いできます。</p>
+    </details>
+    <details>
+      <summary>何から頼めばいいか思いつかない</summary>
+      <p>「今このフォルダで何ができそう?」「初心者におすすめの試し方を3つ教えて」と聞いてみてください。やることの方から提案してくれます。</p>
+    </details>
+  </div>
+</section>
+
+<!-- 06 次の一歩 -->
+<section id="next">
+  <div class="wrap">
+    <div class="sec-no">06 / NEXT</div>
+    <h2>明日からの続け方</h2>
+    <p class="sec-sub">1日で土台はできました。あとは続けるだけ。上達の秘訣は「毎日1回さわる」ことです。</p>
+    <div class="next-grid">
+      <div class="step">
+        <div class="n">STEP 01</div>
+        <h4>毎日1つ任せる</h4>
+        <p>どんな小さな作業でもいいので、1日1回 Claude Code に頼む習慣をつける。</p>
+      </div>
+      <div class="step">
+        <div class="n">STEP 02</div>
+        <h4>道具を1つずつ覚える</h4>
+        <p><b>/</b> の道具箱から、気になったスキルを週に1つだけ試してみる。</p>
+      </div>
+      <div class="step">
+        <div class="n">STEP 03</div>
+        <h4>困りごとを持ち込む</h4>
+        <p>「これ自動でできない?」と思った作業を、その場で相談する癖をつける。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="big mincho">完璧に覚えなくていい。困ったら聞けばいい。</div>
+    <div>Claude Code を1日で覚える ― 1day curriculum</div>
+  </div>
+</footer>
+
+</body>
+</html>
